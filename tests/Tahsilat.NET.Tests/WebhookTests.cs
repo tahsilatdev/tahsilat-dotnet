@@ -15,7 +15,7 @@ namespace Tahsilat.NET.Tests
         {
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(Secret));
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(timestamp + "." + payload));
-            return "t=" + timestamp + ",v1=" + Convert.ToHexString(hash).ToLowerInvariant();
+            return "t=" + timestamp + ",v1=" + BitConverter.ToString(hash).Replace("-", string.Empty).ToLowerInvariant();
         }
 
         private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();

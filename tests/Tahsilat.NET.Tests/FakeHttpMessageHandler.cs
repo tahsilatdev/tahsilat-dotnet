@@ -56,7 +56,7 @@ namespace Tahsilat.NET.Tests
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            var body = request.Content == null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
+            var body = request.Content == null ? null : await request.Content.ReadAsStringAsync();
 
             Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> responder;
 
@@ -95,16 +95,17 @@ namespace Tahsilat.NET.Tests
 
         /// <summary>Form body split into decoded key/value pairs.</summary>
         public Dictionary<string, string> Form =>
-            (Body ?? string.Empty)
-                .Split('&', StringSplitOptions.RemoveEmptyEntries)
-                .Select(p => p.Split('=', 2))
+            Pairs(Body ?? string.Empty)
                 .ToDictionary(p => Uri.UnescapeDataString(p[0].Replace('+', ' ')), p => p.Length > 1 ? Uri.UnescapeDataString(p[1].Replace('+', ' ')) : string.Empty);
 
         /// <summary>Query string split into decoded key/value pairs.</summary>
         public Dictionary<string, string> QueryPairs =>
-            Query.TrimStart('?')
-                .Split('&', StringSplitOptions.RemoveEmptyEntries)
-                .Select(p => p.Split('=', 2))
+            Pairs(Query.TrimStart('?'))
                 .ToDictionary(p => Uri.UnescapeDataString(p[0]), p => p.Length > 1 ? Uri.UnescapeDataString(p[1]) : string.Empty);
+
+        // Split overloads that also exist on .NET Framework.
+        private static IEnumerable<string[]> Pairs(string text) =>
+            text.Split(new[] { '&' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(p => p.Split(new[] { '=' }, 2));
     }
 }

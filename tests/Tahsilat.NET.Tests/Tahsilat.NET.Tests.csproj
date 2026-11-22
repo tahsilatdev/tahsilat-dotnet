@@ -1,7 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFramework>net8.0</TargetFramework>
+		<!-- Each target runs the matching build of the SDK: net8.0 and net9.0 the
+		     modern ones, net48 the .NET Framework one (HttpClientHandler, no
+		     SocketsHttpHandler, content disposed after send). -->
+		<TargetFrameworks>net8.0;net9.0;net48</TargetFrameworks>
+		<LangVersion>latest</LangVersion>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<IsPackable>false</IsPackable>
@@ -11,6 +15,13 @@
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
 		<PackageReference Include="xunit" Version="2.5.3" />
 		<PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
+		<!-- Container for the AddTahsilat registration test -->
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Implicit on .NET (Core) but not on .NET Framework -->
+		<Using Include="System.Net.Http" />
 	</ItemGroup>
 
 	<ItemGroup>
