@@ -274,6 +274,39 @@ if (transaction.HasSubscription())
 
 > `cycle_number` yalnız dönem değişince artar; aynı dönemdeki başarısız denemeler aynı numarayı taşır. Bir dönemi yalnız **başarılı** sonuçta ödenmiş sayın. Webhook'taki durum gönderim anındaki durumdur; güncel durum için işlemi sorgulayın.
 
+#### Abonelik İptali
+
+Aboneliği `Subscriptions.CancelAsync` ile iptal edersiniz. Abonelik kimliği, işlem sonucundaki ya da webhook'taki `Subscription.SubscriptionId` değeridir:
+
+```csharp
+using Tahsilat.NET.Exceptions;
+using Tahsilat.NET.Extensions;
+
+var transaction = await tahsilat.Transactions.RetrieveAsync(75690998341504);
+var subscriptionId = transaction.GetSubscriptionId();   // ya da webhookEvent.GetSubscriptionId()
+
+try
+{
+    var cancellation = await tahsilat.Subscriptions.CancelAsync(subscriptionId.Value);
+
+    Console.WriteLine(cancellation.SubscriptionId); // 30655095022664
+    Console.WriteLine(cancellation.StatusText);     // "cancelled"
+    Console.WriteLine(cancellation.CancelledAt);    // "2026-11-21T16:32:56+03:00"
+    Console.WriteLine(cancellation.IsCancelled());  // true (Status == SubscriptionStatus.Cancelled)
+}
+catch (TahsilatValidationException ex)
+{
+    // 422 / 901: abonelik bulunamadı, başka firmaya ait ya da kimlik 14 haneli değil
+    Console.WriteLine(string.Join(", ", ex.Errors["subscription_id"]));
+}
+```
+
+- İptal **anında geçerlidir ve geri alınamaz**; yeni tahsilat yapılmaz, önceki ödemeler iade edilmez.
+- **Tekrar çağrılabilir:** zaten iptal edilmiş abonelikte hata fırlamaz; `CancelledAt` ilk iptalin tarihidir. Bu yüzden zaman aşımından sonra aynı çağrıyı güvenle tekrarlayabilirsiniz.
+- İlk ödemesi henüz yapılmamış (`Pending`) abonelik de iptal edilebilir.
+- Bulunamayan abonelik `404` değil `422` döner, yani `TahsilatNotFoundException` değil `TahsilatValidationException` fırlar.
+- Senkron kullanım: `tahsilat.Subscriptions.Cancel(subscriptionId)`.
+
 ### Ödeme Oluşturma
 
 #### Ürün Bilgileri ile
@@ -485,9 +518,57 @@ if (transaction.PaymentStatus == 3) {
 using Tahsilat.NET.Extensions;
 if (transaction.IsSuccess()) { /* ... */ }
 if (transaction.HasSubscription()) { /* bkz. "Abonelik (Tekrarlayan Ödeme)" */ }
+if (transaction.HasCustomer()) { /* bkz. aşağıda "Müşteri Bilgisi" */ }
 ```
 
 > Var olmayan bir işlem sorgulandığında API `404` yerine `422` + `error_code: 901` dönebilir; bu durumda `TahsilatNotFoundException` değil `TahsilatValidationException` fırlar. İkisini birlikte yakalayın.
+
+> `Amount`, `ChargedAmount` ve diğer tüm tutar alanları kuruş cinsinden **`long`**'dur (API üst sınırı 100.000.000.000 kuruş, `int`'e sığmaz).
+
+#### Müşteri Bilgisi
+
+İşlem sonucu, ödemeyi yapan müşteriyi `Customer` bloğunda taşır. İşlemin müşterisi yoksa ya da müşteri sonradan silinmişse `Customer` **`null`**'dır; `CustomerId` dışındaki alanlar da boş gelebilir (misafir ödemelerde ad, e-posta olmayabilir):
+
+```csharp
+using Tahsilat.NET.Extensions;
+
+var transaction = await tahsilat.Transactions.RetrieveAsync(75690998341504);
+
+if (transaction.HasCustomer())
+{
+    var customer = transaction.Customer;
+
+    Console.WriteLine(transaction.GetCustomerId());   // 43736872748838
+    Console.WriteLine($"{customer.Name} {customer.LastName}");
+    Console.WriteLine(customer.Email);
+    Console.WriteLine($"{customer.PhoneCode} {customer.Phone}");
+    Console.WriteLine($"{customer.City} / {customer.Country}");
+}
+```
+
+> Webhook yükünde `Customer` bloğu **yoktur** (kişisel veri webhook'a taşınmaz). Müşteri bilgisine ihtiyacınız varsa webhook'taki `TransactionId` ile işlemi sorgulayın.
+
+#### Metadata Okuma
+
+İşlem sonucunda iki ayrı metadata vardır, karıştırmayın:
+
+| | Nereden gelir | Nasıl okunur |
+|---|---|---|
+| **İşlemin** metadata'sı | Ödeme isteğinde gönderdikleriniz (ya da ödeme linkine tanımlananlar) | `GetMetadataValue`, `GetMetadataAsDictionary` |
+| **Müşterinin** metadata'sı | Müşteri kaydına yazdıklarınız | `GetCustomerMetadataValue`, `GetCustomerMetadataAsDictionary` |
+
+```csharp
+// İşlemin metadata'sı
+var orderId = transaction.GetMetadataValue("order_id");                 // yoksa null
+var channel = transaction.GetMetadataValue("channel", "web");           // yoksa "web"
+Dictionary<string, string> all = transaction.GetMetadataAsDictionary(); // yoksa boş sözlük
+
+// Müşterinin metadata'sı (müşteri yoksa null / boş sözlük döner, hata fırlamaz)
+var cariKodu = transaction.GetCustomerMetadataValue("cari_kodu");
+var customerMeta = transaction.GetCustomerMetadataAsDictionary();
+```
+
+Aynı `GetMetadataValue` / `GetMetadataAsDictionary` metotları `WebhookEvent` üzerinde de vardır (`using Tahsilat.NET.Webhooks;`). Ham liste `transaction.Metadata` içindedir; her satır `Key` ve `Value` yanında `MerchantId`, `CreatedAt`, `UpdatedAt` alanlarını da taşır.
 
 ### İade İşlemi
 
@@ -864,6 +945,7 @@ var response = tahsilat.Payments.Create(request);
 var transaction = tahsilat.Transactions.Retrieve(transactionId);
 var customer = tahsilat.Customers.Create(customerRequest);
 var page = tahsilat.Products.Search(new ProductSearchRequest { ProductName = "Premium" });
+var cancellation = tahsilat.Subscriptions.Cancel(subscriptionId);
 ```
 
 > Senkron ve asenkron metotlar aynı tipleri döner; `ResolvePreAuth` da `ResolvePreAuthAsync` gibi `ApiResponse<PreAuthResolveResponse>` döner.

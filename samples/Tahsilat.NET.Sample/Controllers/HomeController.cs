@@ -244,6 +244,38 @@ public class HomeController : Controller
         return View();
     }
 
+    /// <summary>
+    /// Aboneliği iptal eder, sonra aynı işlemi yeniden sorgulayıp güncel abonelik
+    /// durumunu gösterir. İptal anında geçerlidir ve geri alınamaz; zaten iptal
+    /// edilmiş abonelikte hata vermez (ilk iptalin tarihi döner).
+    /// </summary>
+    [HttpPost]
+    public async Task<IActionResult> CancelSubscription(long subscriptionId, long transactionId)
+    {
+        try
+        {
+            var cancellation = await _tahsilat.Subscriptions.CancelAsync(subscriptionId);
+            ViewBag.Message = $"Abonelik {cancellation.SubscriptionId} iptal edildi ({cancellation.StatusText}, {cancellation.CancelledAt}).";
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Abonelik iptal hatası.");
+            ViewBag.Error = Describe(ex);
+        }
+
+        try
+        {
+            ViewBag.Result = await _tahsilat.Transactions.RetrieveAsync(transactionId);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "İşlem sonucu sorgulama hatası");
+            ViewBag.Error ??= Describe(ex);
+        }
+
+        return View(nameof(TransactionResult));
+    }
+
     // ---------------------------------------------------------------- Müşteri
 
     [HttpGet]

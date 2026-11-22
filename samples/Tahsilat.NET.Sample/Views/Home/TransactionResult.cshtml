@@ -1,36 +1,44 @@
 ﻿@using System.Text.Json
+@using Tahsilat.NET.Extensions
+@using Tahsilat.NET.Models.Enums
+@using Tahsilat.NET.Models.Responses
 
 @{
     ViewData["Title"] = "İşlem Sonucu Sorgulama";
+    var result = ViewBag.Result as TransactionResult;
 }
 <div class="text-center">
     <h1 class="display-4">İşlem Sonucu Sorgulama</h1>
     <p>İşlem numaranızı girerek daha önceki işlemlerinizin detaylarına erişebilirsiniz.</p>
 </div>
 <div class="row justify-content-center">
-    <div class="col-md-6">
+    <div class="col-md-7">
         <form asp-action="TransactionResult" method="post">
             <div class="form-group mb-3">
                 <label for="transactionId">İşlem Numarası</label>
-                <input type="number" class="form-control" id="transactionId" name="transactionId" placeholder="Örn: 375959878454"/>
+                <input type="number" class="form-control" id="transactionId" name="transactionId"
+                       value="@(result?.TransactionId.ToString() ?? "")" placeholder="Örn: 63240583035209"/>
             </div>
             <button type="submit" class="btn btn-primary w-100">Sorgula</button>
         </form>
+        @if (ViewBag.Message != null)
+        {
+            <div class="alert alert-success mt-3">@ViewBag.Message</div>
+        }
         @if (ViewBag.Error != null)
         {
             <div class="alert alert-danger mt-3">
                 @ViewBag.Error
             </div>
         }
-        @if (ViewBag.Result != null)
+        @if (result != null)
         {
-            var result = ViewBag.Result;
             <div class="card mt-3">
                 <div class="card-header bg-success text-white">
                     Sonuç Bulundu
                 </div>
                 <div class="card-body">
-                    <dl class="row">
+                    <dl class="row mb-0">
                         <dt class="col-sm-4">İşlem Numarası</dt>
                         <dd class="col-sm-8">@result.TransactionId</dd>
 
@@ -53,7 +61,7 @@
                         <dd class="col-sm-8">
                             @{
                                 // 1 = başarılı, 2 = başarısız, 3 = tamamlanmadı
-                                var payClass = ((int)result.PaymentStatus) switch
+                                var payClass = result.PaymentStatus switch
                                 {
                                     1 => "bg-success",
                                     2 => "bg-danger",
@@ -66,7 +74,7 @@
                         <dt class="col-sm-4">İşlem Durumu</dt>
                         <dd class="col-sm-8">
                             <span class="badge bg-secondary">@result.TransactionStatusText</span>
-                            @if (result.PreAuth == true)
+                            @if (result.PreAuth)
                             {
                                 <span class="badge bg-info text-dark ms-1">Ön Provizyon</span>
                             }
@@ -78,18 +86,69 @@
                         <dt class="col-sm-4">İşlem Tarihi</dt>
                         <dd class="col-sm-8">@result.CreatedAt</dd>
 
+                        <dt class="col-sm-4">İşlem Metadata'sı</dt>
+                        <dd class="col-sm-8">
+                            @* GetMetadataAsDictionary: metadata yoksa boş sözlük döner, null kontrolü gerekmez *@
+                            @{ var metadata = result.GetMetadataAsDictionary(); }
+                            @if (metadata.Count == 0)
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                            @foreach (var pair in metadata)
+                            {
+                                <div><code>@pair.Key</code> = @pair.Value</div>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Müşteri</dt>
+                        <dd class="col-sm-8">
+                            @if (result.HasCustomer())
+                            {
+                                var customer = result.Customer;
+                                <div>ID: <code>@customer.CustomerId</code></div>
+                                <div>@customer.Name @customer.LastName</div>
+                                <div>@customer.Email</div>
+                                <div>@customer.PhoneCode @customer.Phone</div>
+                                <div>@string.Join(", ", new[] { customer.District, customer.City, customer.Country }.Where(s => !string.IsNullOrEmpty(s)))</div>
+                                var customerMetadata = result.GetCustomerMetadataAsDictionary();
+                                @if (customerMetadata.Count > 0)
+                                {
+                                    <div class="mt-1">
+                                        <small class="text-muted">Müşteri metadata'sı (işleminkinden ayrıdır):</small>
+                                        @foreach (var pair in customerMetadata)
+                                        {
+                                            <div><code>@pair.Key</code> = @pair.Value</div>
+                                        }
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted">Müşteri yok (ya da sonradan silinmiş)</span>
+                            }
+                        </dd>
+
                         <dt class="col-sm-4">Abonelik</dt>
                         <dd class="col-sm-8">
-                            @if (result.Subscription != null)
+                            @if (result.HasSubscription())
                             {
                                 var sub = result.Subscription;
                                 <div>ID: <code>@sub.SubscriptionId</code></div>
                                 <div>Durum: <span class="badge bg-primary">@sub.GetStatusTextTr()</span> <small class="text-muted">(@sub.StatusText / @sub.Status)</small></div>
                                 <div>Dönem: @sub.CycleNumber @(sub.IsInitialPayment ? "(ilk 3D ödeme)" : "")</div>
                                 <div>Sonraki tahsilat: @sub.NextBillingAt</div>
-                                @if (!string.IsNullOrEmpty((string)sub.CancelledAt))
+                                @if (!string.IsNullOrEmpty(sub.CancelledAt))
                                 {
                                     <div>İptal: @sub.CancelledAt</div>
+                                }
+                                @if (sub.Status != (int)SubscriptionStatus.Cancelled && sub.Status != (int)SubscriptionStatus.Completed)
+                                {
+                                    <form asp-action="CancelSubscription" method="post" class="mt-2"
+                                          onsubmit="return confirm('Abonelik @sub.SubscriptionId iptal edilsin mi? Bu işlem geri alınamaz, önceki ödemeler iade edilmez.');">
+                                        <input type="hidden" name="subscriptionId" value="@sub.SubscriptionId" />
+                                        <input type="hidden" name="transactionId" value="@result.TransactionId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Aboneliği İptal Et</button>
+                                    </form>
                                 }
                             }
                             else
@@ -101,9 +160,9 @@
                 </div>
             </div>
 
-            <details>
+            <details class="mt-2">
                 <summary>Raw JSON Response</summary>
-                <pre>@JsonSerializer.Serialize(ViewBag.Result, new JsonSerializerOptions { WriteIndented = true })</pre>
+                <pre>@JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true })</pre>
             </details>
         }
     </div>
