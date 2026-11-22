@@ -15,6 +15,7 @@ namespace Tahsilat.NET
         public IProductService Products { get; }
         public IBinLookupService BinLookup { get; }
         public ICommissionService Commissions { get; }
+        public ISubscriptionService Subscriptions { get; }
 
         private readonly TahsilatHttpClient _http;
         private bool _disposed;
@@ -37,6 +38,7 @@ namespace Tahsilat.NET
             Products = new ProductService(_http);
             BinLookup = new BinLookupService(_http);
             Commissions = new CommissionService(_http);
+            Subscriptions = new SubscriptionService(_http);
         }
 
         public void Dispose()

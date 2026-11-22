@@ -52,6 +52,12 @@ namespace Tahsilat.NET.IntegrationTests
         /// </summary>
         protected static long KnownTransactionId => ReadLong("Tahsilat:TransactionId");
 
+        /// <summary>
+        /// A sandbox subscription the cancel test may cancel
+        /// (Tahsilat:CancellableSubscriptionId). Cancelling cannot be undone.
+        /// </summary>
+        protected static long CancellableSubscriptionId => ReadLong("Tahsilat:CancellableSubscriptionId");
+
         private static long ReadLong(string key)
         {
             return long.TryParse(Configuration.Value[key], out var value) ? value : 0;

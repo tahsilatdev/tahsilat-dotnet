@@ -10,5 +10,6 @@ namespace Tahsilat.NET.Abstractions
         IProductService Products { get; }
         IBinLookupService BinLookup { get; }
         ICommissionService Commissions { get; }
+        ISubscriptionService Subscriptions { get; }
     }
 }

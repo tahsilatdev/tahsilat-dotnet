@@ -27,6 +27,18 @@ namespace Tahsilat.NET.Services.Implementations
             return request;
         }
 
+        /// <summary>
+        /// POST without parameters, for action endpoints whose only input is in the
+        /// URL (e.g. subscriptions/{id}/cancel).
+        /// </summary>
+        protected HttpRequestMessage CreatePost(string endpoint)
+        {
+            return new HttpRequestMessage(HttpMethod.Post, endpoint)
+            {
+                Content = EmptyBody()
+            };
+        }
+
         protected HttpRequestMessage CreateGet(string endpoint)
         {
             return new HttpRequestMessage(HttpMethod.Get, endpoint);
@@ -44,13 +56,20 @@ namespace Tahsilat.NET.Services.Implementations
 
         protected HttpRequestMessage CreateDelete(string endpoint)
         {
-            // The API requires a Content-Type header on every non-GET request
-            // and answers 415 without one. Send an empty JSON body, the same
-            // way the token request does.
             return new HttpRequestMessage(HttpMethod.Delete, endpoint)
             {
-                Content = new StringContent(string.Empty, Encoding.UTF8, "application/json")
+                Content = EmptyBody()
             };
+        }
+
+        /// <summary>
+        /// The API requires a Content-Type header on every non-GET request and
+        /// answers 415 without one, so a request with nothing to send still carries
+        /// an empty JSON body, the same way the token request does.
+        /// </summary>
+        private static HttpContent EmptyBody()
+        {
+            return new StringContent(string.Empty, Encoding.UTF8, "application/json");
         }
     }
 }
