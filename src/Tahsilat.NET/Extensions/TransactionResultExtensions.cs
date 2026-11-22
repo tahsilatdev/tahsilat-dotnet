@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using Tahsilat.NET.Models.Common;
 using Tahsilat.NET.Models.Enums;
 using Tahsilat.NET.Models.Responses;
 
@@ -239,6 +241,76 @@ namespace Tahsilat.NET.Extensions
         {
             if (result == null) throw new ArgumentNullException(nameof(result));
             return result.Subscription?.GetStatusTextTr();
+        }
+
+        #endregion
+
+        #region Customer
+
+        /// <summary>
+        /// Checks whether the transaction carries a customer block. False when the
+        /// payment had no customer or the customer was deleted afterwards.
+        /// </summary>
+        public static bool HasCustomer(this TransactionResult result)
+        {
+            if (result == null) throw new ArgumentNullException(nameof(result));
+            return result.Customer != null;
+        }
+
+        /// <summary>
+        /// Customer ID, or null when the transaction has no customer.
+        /// </summary>
+        public static long? GetCustomerId(this TransactionResult result)
+        {
+            if (result == null) throw new ArgumentNullException(nameof(result));
+            return result.Customer?.CustomerId;
+        }
+
+        /// <summary>
+        /// Value of a key in the CUSTOMER's metadata (not the transaction's own;
+        /// use <see cref="GetMetadataValue"/> for that). Returns
+        /// <paramref name="defaultValue"/> when there is no customer, the key is
+        /// absent or its value is null.
+        /// </summary>
+        public static string GetCustomerMetadataValue(this TransactionResult result, string key, string defaultValue = null)
+        {
+            if (result == null) throw new ArgumentNullException(nameof(result));
+            return MetadataLookup.Value(result.Customer?.Metadata, key, defaultValue);
+        }
+
+        /// <summary>
+        /// The CUSTOMER's metadata as key => value. Empty when the transaction has
+        /// no customer or the customer has no metadata; never null.
+        /// </summary>
+        public static Dictionary<string, string> GetCustomerMetadataAsDictionary(this TransactionResult result)
+        {
+            if (result == null) throw new ArgumentNullException(nameof(result));
+            return MetadataLookup.ToDictionary(result.Customer?.Metadata);
+        }
+
+        #endregion
+
+        #region Metadata
+
+        /// <summary>
+        /// Value of a key in the transaction's metadata (what was sent with the
+        /// payment, or copied from the payment link). Returns
+        /// <paramref name="defaultValue"/> when the key is absent or its value is null.
+        /// </summary>
+        public static string GetMetadataValue(this TransactionResult result, string key, string defaultValue = null)
+        {
+            if (result == null) throw new ArgumentNullException(nameof(result));
+            return MetadataLookup.Value(result.Metadata, key, defaultValue);
+        }
+
+        /// <summary>
+        /// The transaction's metadata as key => value. Empty when there is none;
+        /// never null. If a key repeats, the last entry wins.
+        /// </summary>
+        public static Dictionary<string, string> GetMetadataAsDictionary(this TransactionResult result)
+        {
+            if (result == null) throw new ArgumentNullException(nameof(result));
+            return MetadataLookup.ToDictionary(result.Metadata);
         }
 
         #endregion

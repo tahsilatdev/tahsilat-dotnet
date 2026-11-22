@@ -1,5 +1,6 @@
 ﻿using System;
-
+using System.Collections.Generic;
+using Tahsilat.NET.Models.Common;
 using Tahsilat.NET.Models.Enums;
 
 namespace Tahsilat.NET.Webhooks
@@ -239,6 +240,31 @@ namespace Tahsilat.NET.Webhooks
         {
             if (evt == null) throw new ArgumentNullException(nameof(evt));
             return evt.Subscription?.GetStatusTextTr();
+        }
+
+        #endregion
+
+        #region Metadata
+
+        /// <summary>
+        /// Value of a key in the transaction's metadata (what was sent with the
+        /// payment, or copied from the payment link). Returns
+        /// <paramref name="defaultValue"/> when the key is absent or its value is null.
+        /// </summary>
+        public static string GetMetadataValue(this WebhookEvent evt, string key, string defaultValue = null)
+        {
+            if (evt == null) throw new ArgumentNullException(nameof(evt));
+            return MetadataLookup.Value(evt.Metadata, key, defaultValue);
+        }
+
+        /// <summary>
+        /// The transaction's metadata as key => value. Empty when there is none;
+        /// never null. If a key repeats, the last entry wins.
+        /// </summary>
+        public static Dictionary<string, string> GetMetadataAsDictionary(this WebhookEvent evt)
+        {
+            if (evt == null) throw new ArgumentNullException(nameof(evt));
+            return MetadataLookup.ToDictionary(evt.Metadata);
         }
 
         #endregion

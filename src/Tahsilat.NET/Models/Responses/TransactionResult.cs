@@ -15,6 +15,10 @@ namespace Tahsilat.NET.Models.Responses
         [JsonProperty("transaction_id")]
         public long TransactionId { get; set; }
 
+        /// <summary>
+        /// Amount in minor units (kuruş). long: the API allows up to
+        /// 100,000,000,000 kuruş, which does not fit in an int.
+        /// </summary>
         [JsonProperty("amount")]
         public long Amount { get; set; }
 
@@ -79,6 +83,15 @@ namespace Tahsilat.NET.Models.Responses
         /// </summary>
         [JsonProperty("subscription")]
         public SubscriptionInfo Subscription { get; set; }
+
+        /// <summary>
+        /// Customer the payment was made by; null when the transaction has no
+        /// customer or the customer was deleted afterwards. Its
+        /// <see cref="TransactionCustomer.Metadata"/> is the customer record's
+        /// metadata and is separate from <see cref="Metadata"/> above.
+        /// </summary>
+        [JsonProperty("customer")]
+        public TransactionCustomer Customer { get; set; }
 
         public decimal GetChargedAmountDecimal()
         {

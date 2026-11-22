@@ -51,6 +51,27 @@ namespace Tahsilat.NET.IntegrationTests
             {
                 Assert.Null(result.GetSubscriptionId());
             }
+
+            // customer bloğu: müşterisi olan işlemde dolu, yoksa null. Müşterinin
+            // metadata'sı hiç yoksa boş liste gelir (null değil).
+            if (result.HasCustomer())
+            {
+                Assert.True(result.GetCustomerId() > 0);
+                Assert.NotNull(result.Customer.Metadata);
+                Assert.Equal(result.Customer.Metadata.Count, result.GetCustomerMetadataAsDictionary().Count);
+            }
+            else
+            {
+                Assert.Null(result.GetCustomerId());
+                Assert.Empty(result.GetCustomerMetadataAsDictionary());
+            }
+
+            // İşlemin kendi metadata'sı yardımcılarla okunabiliyor
+            var metadata = result.GetMetadataAsDictionary();
+            Assert.NotNull(metadata);
+            foreach (var pair in metadata)
+                Assert.Equal(pair.Value, result.GetMetadataValue(pair.Key));
+            Assert.Equal("yok", result.GetMetadataValue("bu_anahtar_yok", "yok"));
         }
 
         [Fact]
