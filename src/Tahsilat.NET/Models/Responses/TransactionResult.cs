@@ -16,7 +16,7 @@ namespace Tahsilat.NET.Models.Responses
         public long TransactionId { get; set; }
 
         [JsonProperty("amount")]
-        public int Amount { get; set; }
+        public long Amount { get; set; }
 
         [JsonProperty("currency_code")]
         public string CurrencyCode { get; set; }
@@ -67,7 +67,7 @@ namespace Tahsilat.NET.Models.Responses
         public string FormattedAmount { get; set; }
 
         [JsonProperty("charged_amount")]
-        public int? ChargedAmount { get; set; }
+        public long? ChargedAmount { get; set; }
 
         [JsonProperty("formatted_charged_amount")]
         public string FormattedChargedAmount { get; set; }

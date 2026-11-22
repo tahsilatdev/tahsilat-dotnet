@@ -10,7 +10,7 @@ namespace Tahsilat.NET.Models.Common
         public string ProductName { get; set; }
 
         [JsonProperty("price")]
-        public int Price { get; set; }
+        public long Price { get; set; }
 
         [JsonProperty("description")]
         public string Description { get; set; }

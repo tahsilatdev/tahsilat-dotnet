@@ -19,7 +19,7 @@ namespace Tahsilat.NET.Models.Requests
         /// Payment amount (in minor units, e.g. kurus)
         /// </summary>
         [JsonProperty("amount")]
-        public int Amount { get; set; }
+        public long Amount { get; set; }
 
         /// <summary>
         /// ISO 4217 currency code (e.g. "TRY") — required

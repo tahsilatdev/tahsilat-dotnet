@@ -12,8 +12,12 @@ namespace Tahsilat.NET.Webhooks
         [JsonProperty("transaction_id")]
         public long TransactionId { get; set; }
 
+        /// <summary>
+        /// Amount in minor units (kuruş). long: the API allows up to
+        /// 100,000,000,000 kuruş, which does not fit in an int.
+        /// </summary>
         [JsonProperty("amount")]
-        public int Amount { get; set; }
+        public long Amount { get; set; }
 
         [JsonProperty("currency_code")]
         public string CurrencyCode { get; set; }

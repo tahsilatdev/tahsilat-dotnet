@@ -18,7 +18,7 @@ namespace Tahsilat.NET.Models.Requests
         /// Price in minor units (kuruş).
         /// </summary>
         [JsonProperty("price")]
-        public int? Price { get; set; }
+        public long? Price { get; set; }
 
         [JsonProperty("description")]
         public string Description { get; set; }

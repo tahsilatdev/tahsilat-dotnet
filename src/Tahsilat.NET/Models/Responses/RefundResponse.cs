@@ -13,16 +13,16 @@ namespace Tahsilat.NET.Models.Responses
     public class RefundResponse
     {
         [JsonProperty("id")]
-        public int? Id { get; set; }
+        public long? Id { get; set; }
 
         [JsonProperty("payment_transaction_id")]
-        public int? PaymentTransactionId { get; set; }
+        public long? PaymentTransactionId { get; set; }
 
         [JsonProperty("merchant_id")]
-        public int? MerchantId { get; set; }
+        public long? MerchantId { get; set; }
 
         [JsonProperty("company_pos_credential_id")]
-        public int? CompanyPosCredentialId { get; set; }
+        public long? CompanyPosCredentialId { get; set; }
 
         [JsonProperty("prev_payment_status")]
         public int? PrevPaymentStatus { get; set; }
@@ -31,7 +31,7 @@ namespace Tahsilat.NET.Models.Responses
         public int? PrevTransactionStatus { get; set; }
 
         [JsonProperty("refund_amount")]
-        public int? RefundAmount { get; set; }
+        public long? RefundAmount { get; set; }
 
         [JsonProperty("formatted_refund_amount")]
         public string FormattedRefundAmount { get; set; }
@@ -40,13 +40,13 @@ namespace Tahsilat.NET.Models.Responses
         public double? CommissionRate { get; set; }
 
         [JsonProperty("company_refund_loss")]
-        public int? CompanyRefundLoss { get; set; }
+        public long? CompanyRefundLoss { get; set; }
 
         [JsonProperty("platform_profit")]
-        public int? PlatformProfit { get; set; }
+        public long? PlatformProfit { get; set; }
 
         [JsonProperty("refund_charged_amount")]
-        public int? RefundChargedAmount { get; set; }
+        public long? RefundChargedAmount { get; set; }
 
         [JsonProperty("status")]
         public int? Status { get; set; }

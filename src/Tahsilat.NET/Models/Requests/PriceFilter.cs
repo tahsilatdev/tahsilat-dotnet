@@ -12,7 +12,7 @@ namespace Tahsilat.NET.Models.Requests
         /// Price in minor units (kuruş), like everywhere else in the API.
         /// </summary>
         [JsonProperty("price")]
-        public int? Price { get; set; }
+        public long? Price { get; set; }
 
         /// <summary>
         /// Comparison operator the API applies, e.g. "=", "&gt;", "&gt;=", "&lt;", "&lt;=".

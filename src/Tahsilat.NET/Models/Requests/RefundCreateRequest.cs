@@ -16,7 +16,7 @@ namespace Tahsilat.NET.Models.Requests
         /// tutarından küçükse kısmi iade yapılır.
         /// </summary>
         [JsonProperty("amount")]
-        public int? Amount { get; set; }
+        public long? Amount { get; set; }
 
         /// <summary>
         /// İade açıklaması. Zorunludur, en fazla 255 karakter.

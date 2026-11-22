@@ -20,7 +20,7 @@ namespace Tahsilat.NET.Models.Responses
         public string ProductName { get; set; }
 
         [JsonProperty("price")]
-        public int Price { get; set; }
+        public long Price { get; set; }
 
         [JsonProperty("currency_code")]
         public string CurrencyCode { get; set; }
