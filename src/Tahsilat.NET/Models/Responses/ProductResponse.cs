@@ -19,6 +19,12 @@ namespace Tahsilat.NET.Models.Responses
         [JsonProperty("product_name")]
         public string ProductName { get; set; }
 
+        [JsonProperty("category_id")]
+        public int? CategoryId { get; set; }
+
+        [JsonProperty("category_name")]
+        public string CategoryName { get; set; }
+
         [JsonProperty("price")]
         public long Price { get; set; }
 

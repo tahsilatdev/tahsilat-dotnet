@@ -19,6 +19,12 @@ namespace Tahsilat.NET.Models.Requests
         public string Description { get; set; }
 
         /// <summary>
+        /// Category id from <c>Products.ListCategoriesAsync()</c>. When null, the API assigns the default category.
+        /// </summary>
+        [JsonProperty("category_id")]
+        public int? CategoryId { get; set; }
+
+        /// <summary>
         /// Up to 25 entries. Key: ^[a-z][a-z0-9_]*$, max 20 chars; value: max 200 chars.
         /// </summary>
         [JsonProperty("metadata")]

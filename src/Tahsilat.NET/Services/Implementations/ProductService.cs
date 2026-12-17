@@ -56,6 +56,13 @@ namespace Tahsilat.NET.Services.Implementations
             return response?.Data;
         }
 
+        public async Task<List<ProductCategoryGroup>> ListCategoriesAsync(CancellationToken ct = default)
+        {
+            var req = CreateGet("products/categories");
+            var response = await _http.SendAndReadAsync<ApiResponse<List<ProductCategoryGroup>>>(req, ct).ConfigureAwait(false);
+            return response?.Data;
+        }
+
         // Sync wrappers
 
         public ProductResponse Create(ProductCreateRequest request)
@@ -97,6 +104,13 @@ namespace Tahsilat.NET.Services.Implementations
         {
             var req = CreatePost($"products/update-metadata/{productId}", new ProductMetadataUpdateRequest(metadata));
             var response = _http.SendAndRead<ApiResponse<ProductResponse>>(req);
+            return response?.Data;
+        }
+
+        public List<ProductCategoryGroup> ListCategories()
+        {
+            var req = CreateGet("products/categories");
+            var response = _http.SendAndRead<ApiResponse<List<ProductCategoryGroup>>>(req);
             return response?.Data;
         }
     }
