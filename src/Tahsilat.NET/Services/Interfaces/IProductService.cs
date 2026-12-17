@@ -26,11 +26,18 @@ namespace Tahsilat.NET.Services.Interfaces
         /// </summary>
         Task<ProductResponse> UpdateMetadataAsync(long productId, List<Dictionary<string, object>> metadata, CancellationToken ct = default);
 
+        /// <summary>
+        /// Lists the product categories, grouped. Use a category's id as
+        /// <c>CategoryId</c> when creating or updating a product.
+        /// </summary>
+        Task<List<ProductCategoryGroup>> ListCategoriesAsync(CancellationToken ct = default);
+
         ProductResponse Create(ProductCreateRequest request);
         ProductResponse Update(long productId, ProductUpdateRequest request);
         ProductResponse Get(long productId);
         ProductSearchResponse Search(ProductSearchRequest request = null);
         bool Delete(long productId);
         ProductResponse UpdateMetadata(long productId, List<Dictionary<string, object>> metadata);
+        List<ProductCategoryGroup> ListCategories();
     }
 }

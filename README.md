@@ -112,9 +112,18 @@ Müşteri servisinin diğer metotları:
 
 ```csharp
 var customer = await tahsilat.Customers.GetAsync(20585467989184);
-var updated  = await tahsilat.Customers.UpdateAsync(20585467989184, new CustomerUpdateRequest { City = "Ankara" });
+var updated  = await tahsilat.Customers.UpdateAsync(20585467989184, new CustomerUpdateRequest
+{
+    Name = "Test",
+    Lastname = "User",
+    Email = "test@example.com",
+    Phone = "+905551234567",
+    Country = "TR"
+});
 var deleted  = await tahsilat.Customers.DeleteAsync(20585467989184); // bool döner
 ```
+
+> **Önemli:** Güncelleme kısmi değildir: `Name`, `Lastname`, `Email`, `Phone` ve `Country` her güncellemede zorunludur.
 
 #### Müşteri Arama
 
@@ -149,6 +158,7 @@ var request = new ProductCreateRequest
     ProductName = "Test Product",
     Price = 75900, // Kuruş cinsinden: 759,00 TL
     Description = "Integration Test Product",
+    CategoryId = 206, // opsiyonel, gönderilmezse varsayılan kategori atanır
     Metadata = new()
     {
         new Dictionary<string, object>
@@ -171,8 +181,26 @@ var response = await tahsilat.Products.CreateAsync(request);
 
 ```csharp
 var product = await tahsilat.Products.GetAsync(55437751141488);
-var updated = await tahsilat.Products.UpdateAsync(55437751141488, new ProductUpdateRequest { Price = 89900 });
+var updated = await tahsilat.Products.UpdateAsync(55437751141488, new ProductUpdateRequest
+{
+    ProductName = "Test Product",
+    Price = 89900
+});
 var deleted = await tahsilat.Products.DeleteAsync(55437751141488); // bool döner
+```
+
+> **Önemli:** Güncelleme kısmi değildir: `ProductName` ve `Price` her güncellemede zorunludur. Abonelik ürününde `IsRecurring`, `BillingInterval` ve `IntervalCount` alanlarını da gönderin; gönderilmezse ürün tek seferlik ürüne döner.
+
+#### Ürün Kategorileri
+
+`CategoryId` olarak gönderilecek numaraları API'den alabilirsiniz:
+
+```csharp
+var groups = await tahsilat.Products.ListCategoriesAsync();
+
+foreach (var group in groups)
+    foreach (var category in group.Categories)
+        Console.WriteLine($"{group.Name} / {category.Name}: {category.Id}");
 ```
 
 #### Ürün Arama

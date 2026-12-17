@@ -7,13 +7,25 @@
 		<!-- NuGet package metadata -->
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<PackageId>tahsilat-dotnet</PackageId>
-		<Version>1.3.0</Version>
+		<Version>1.4.0</Version>
 		<Authors>Tahsilat.com</Authors>
 		<Company>Tahsilat.com</Company>
 		<Product>Tahsilat.NET SDK</Product>
 		<Description>Official .NET SDK for Tahsilat.com payment gateway integration</Description>
 		<Copyright>Copyright (c) 2026 Tahsilat.com</Copyright>
-		<PackageReleaseNotes> Updated v1.3.0 =>
+		<PackageReleaseNotes> Updated v1.4.0 =>
+				NEW
+				- Product categories: Products.ListCategoriesAsync() / ListCategories() for GET products/categories. Returns ProductCategoryGroup (Id, Name, Categories)
+				- ProductCreateRequest.CategoryId and ProductUpdateRequest.CategoryId (int?). Leave it null to get the default category on create and to keep the current one on update
+				- ProductResponse: CategoryId, CategoryName
+
+				DOCUMENTATION
+				- Customers.Update and Products.Update are not partial: the required fields must be sent on every update. The README showed an update with a single field, which the API rejects. Leaving IsRecurring null on a subscription product turns it into a one-off product
+
+				BREAKING (source level)
+				- IProductService gained ListCategoriesAsync and ListCategories; a hand-written implementation of the interface (a test fake, for example) must add them
+
+			Updated v1.3.0 =>
 				NEW
 				- Subscription cancellation: tahsilat.Subscriptions.CancelAsync(subscriptionId) / Cancel(subscriptionId) for POST subscriptions/{id}/cancel. Returns SubscriptionCancellation (SubscriptionId, Status, StatusText, CancelledAt, IsCancelled()). Immediate and irreversible; idempotent (an already cancelled subscription does not throw and keeps the first CancelledAt). A subscription that does not exist answers 422, i.e. TahsilatValidationException with Errors["subscription_id"]
 				- ITahsilatClient.Subscriptions (ISubscriptionService), also on the client registered by AddTahsilat

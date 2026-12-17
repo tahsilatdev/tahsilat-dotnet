@@ -5,7 +5,9 @@ using Tahsilat.NET.Models.Enums;
 namespace Tahsilat.NET.Models.Requests
 {
     /// <summary>
-    /// Fields to change on a product; null properties are left untouched.
+    /// New values of a product. The API does not accept a partial update: name and
+    /// price are always required, and leaving <see cref="IsRecurring"/> null turns a
+    /// subscription product into a one-off product.
     /// While a subscription linked to the product is Active or Pending, the name,
     /// price and subscription fields cannot be changed and the API answers 409.
     /// </summary>
@@ -22,6 +24,12 @@ namespace Tahsilat.NET.Models.Requests
 
         [JsonProperty("description")]
         public string Description { get; set; }
+
+        /// <summary>
+        /// Category id from <c>Products.ListCategoriesAsync()</c>. When null, the category is left untouched.
+        /// </summary>
+        [JsonProperty("category_id")]
+        public int? CategoryId { get; set; }
 
         /// <summary>
         /// Up to 25 entries. Key: ^[a-z][a-z0-9_]*$, max 20 chars; value: max 200 chars.
