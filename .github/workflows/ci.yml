@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, test, pack
+    runs-on: windows-latest   # .NET Framework targets need the Windows reference assemblies
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+
+      - name: Unit tests
+        run: dotnet test tests/Tahsilat.NET.Tests/Tahsilat.NET.Tests.csproj -c Release --nologo
+
+      - name: Build all target frameworks
+        run: dotnet build src/Tahsilat.NET/Tahsilat.NET.csproj -c Release --nologo
+
+      - name: Pack
+        run: dotnet pack src/Tahsilat.NET/Tahsilat.NET.csproj -c Release --nologo --no-build -o artifacts
+
+      - name: Build the sample
+        run: dotnet build samples/Tahsilat.NET.Sample/Tahsilat.NET.Sample.csproj -c Release --nologo
+
+  ci-result:
+    name: CI result
+    if: always()
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every job to pass
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1
