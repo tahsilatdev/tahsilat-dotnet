@@ -85,11 +85,11 @@ namespace Tahsilat.NET.Models.Responses
         public PaymentLinkInfo PaymentLink { get; set; }
 
         /// <summary>
-        /// Free-text note kept on the customer in the panel. Only on GET
-        /// customers/{id}; null elsewhere.
+        /// Notes kept on the customer in the panel, oldest first; empty when there
+        /// are none. Only on GET customers/{id}; null elsewhere.
         /// </summary>
         [JsonProperty("notes")]
-        public string Notes { get; set; }
+        public List<CustomerNote> Notes { get; set; }
 
         /// <summary>
         /// Whether a subscription is linked to this customer. Only on GET

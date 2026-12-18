@@ -211,7 +211,7 @@ var page = await tahsilat.Products.SearchAsync(new ProductSearchRequest
     ProductName = "Premium",
     Financial = new PriceFilter { Price = 10000, Operator = ">=" },   // kuruş
     ProductDate = new DateRangeFilter { StartDate = new DateTime(2026, 1, 1) },
-    Metadata = new MetadataFilter { Key = "product_type" },
+    Metadata = new MetadataFilter { Key = "product_type", Value = "digital" },
     Page = 1,
     Limit = 50
 });

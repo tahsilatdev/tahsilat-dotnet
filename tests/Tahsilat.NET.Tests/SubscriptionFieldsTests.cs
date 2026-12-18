@@ -1,3 +1,4 @@
+using System.Net;
 using Newtonsoft.Json;
 using Tahsilat.NET.Extensions;
 using Tahsilat.NET.Models.Enums;
@@ -131,13 +132,41 @@ namespace Tahsilat.NET.Tests
         }
 
         [Fact]
-        public void CustomerGet_ReadsNotesAndSubscriptionLink()
+        public async Task CustomerGet_ReadsNotesAndSubscriptionLink()
         {
-            var customer = JsonConvert.DeserializeObject<CustomerResponse>(
-                "{\"id\":80797856192885,\"name\":\"Berk\",\"notes\":\"VIP\",\"subscription\":{\"has_subscription\":false}}")!;
+            var (client, http) = TestClient.WithToken();
+            http.Enqueue(HttpStatusCode.OK,
+                "{\"status\":true,\"data\":{\"id\":80797856192885,\"name\":\"Berk\"," +
+                "\"notes\":[{\"id\":7,\"merchant_id\":1234567,\"customer_id\":80797856192885,\"note\":\"VIP\",\"created_by\":3,\"updated_by\":3," +
+                "\"created_at\":\"2026-12-18T10:00:00+03:00\",\"updated_at\":\"2026-12-18T10:00:00+03:00\"," +
+                "\"formatted_created_at\":\"18 Aralık 2026\",\"created_by_name\":\"Ayşe Yılmaz\"}]," +
+                "\"subscription\":{\"has_subscription\":false}}}");
 
-            Assert.Equal("VIP", customer.Notes);
+            var customer = await client.Customers.GetAsync(80797856192885);
+
+            var note = Assert.Single(customer.Notes);
+            Assert.Equal(7, note.Id);
+            Assert.Equal("VIP", note.Note);
+            Assert.Equal("Ayşe Yılmaz", note.CreatedByName);
             Assert.False(customer.Subscription.HasSubscription);
+        }
+
+        [Theory]
+        [InlineData("\"notes\":[]", 0)]
+        [InlineData("\"notes\":[{\"note\":\"a\"},{\"note\":\"b\",\"created_by\":null}]", 2)]
+        public void CustomerGet_ReadsAnyNumberOfNotes(string notes, int expected)
+        {
+            var customer = JsonConvert.DeserializeObject<CustomerResponse>("{\"id\":1," + notes + "}")!;
+
+            Assert.Equal(expected, customer.Notes.Count);
+        }
+
+        [Fact]
+        public void Customer_WithoutNotes_HasNullNotes()
+        {
+            var customer = JsonConvert.DeserializeObject<CustomerResponse>("{\"id\":1}")!;
+
+            Assert.Null(customer.Notes);
         }
 
         [Fact]
