@@ -7,13 +7,20 @@
 		<!-- NuGet package metadata -->
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<PackageId>tahsilat-dotnet</PackageId>
-		<Version>1.4.0</Version>
+		<Version>1.4.1</Version>
 		<Authors>Tahsilat.com</Authors>
 		<Company>Tahsilat.com</Company>
 		<Product>Tahsilat.NET SDK</Product>
 		<Description>Official .NET SDK for Tahsilat.com payment gateway integration</Description>
 		<Copyright>Copyright (c) 2026 Tahsilat.com</Copyright>
-		<PackageReleaseNotes> Updated v1.4.0 =>
+		<PackageReleaseNotes> Updated v1.4.1 =>
+				FIXED
+				- Customers.GetAsync() / Get() threw a JsonReaderException for every customer, because the API returns the notes as a list
+
+				BREAKING (source level)
+				- CustomerResponse.Notes is now List&lt;CustomerNote&gt; instead of string. The old property could never be read, so working code is not affected
+
+			Updated v1.4.0 =>
 				NEW
 				- Product categories: Products.ListCategoriesAsync() / ListCategories() for GET products/categories. Returns ProductCategoryGroup (Id, Name, Categories)
 				- ProductCreateRequest.CategoryId and ProductUpdateRequest.CategoryId (int?). Leave it null to get the default category on create and to keep the current one on update
