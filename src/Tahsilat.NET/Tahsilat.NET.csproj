@@ -7,13 +7,17 @@
 		<!-- NuGet package metadata -->
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<PackageId>tahsilat-dotnet</PackageId>
-		<Version>1.4.1</Version>
+		<Version>1.5.0</Version>
 		<Authors>Tahsilat.com</Authors>
 		<Company>Tahsilat.com</Company>
 		<Product>Tahsilat.NET SDK</Product>
 		<Description>Official .NET SDK for Tahsilat.com payment gateway integration</Description>
 		<Copyright>Copyright (c) 2026 Tahsilat.com</Copyright>
-		<PackageReleaseNotes> Updated v1.4.1 =>
+		<PackageReleaseNotes> Updated v1.5.0 =>
+				NEW
+				- Subscription schedule: BillingDay on ProductCreateRequest, ProductUpdateRequest and ProductResponse; FirstChargeDate, FirstPaymentAmount and ProrateFirstPayment on PaymentCreateRequest
+
+			Updated v1.4.1 =>
 				FIXED
 				- Customers.GetAsync() / Get() threw a JsonReaderException for every customer, because the API returns the notes as a list
 

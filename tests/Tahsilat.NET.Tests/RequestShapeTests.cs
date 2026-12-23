@@ -76,13 +76,45 @@ namespace Tahsilat.NET.Tests
                 Price = 49900,
                 IsRecurring = true,
                 BillingInterval = BillingInterval.Month,
-                IntervalCount = 1
+                IntervalCount = 1,
+                BillingDay = 4
             });
 
             var form = http.Requests.Single(r => !r.IsTokenRequest).Form;
             Assert.Equal("1", form["is_recurring"]);
             Assert.Equal("3", form["billing_interval"]);
             Assert.Equal("1", form["interval_count"]);
+            Assert.Equal("4", form["billing_day"]);
+        }
+
+        [Fact]
+        public async Task Payment_SendsSubscriptionScheduleFields()
+        {
+            var (client, http) = TestClient.WithToken();
+            http.Enqueue(HttpStatusCode.OK, "{\"status\":true,\"data\":{\"transaction_id\":1,\"payment_page_url\":\"https://p\"}}");
+            http.Enqueue(HttpStatusCode.OK, "{\"status\":true,\"data\":{\"transaction_id\":2,\"payment_page_url\":\"https://p\"}}");
+
+            await client.Payments.CreateAsync(new PaymentCreateRequest
+            {
+                Amount = 250000,
+                Currency = "TRY",
+                ProductIds = new List<long> { 7 },
+                FirstChargeDate = "2027-01-01",
+                ProrateFirstPayment = true
+            });
+            await client.Payments.CreateAsync(new PaymentCreateRequest
+            {
+                Amount = 250000,
+                Currency = "TRY",
+                ProductIds = new List<long> { 7 },
+                FirstPaymentAmount = 80600
+            });
+
+            var forms = http.Requests.Where(r => !r.IsTokenRequest).Select(r => r.Form).ToList();
+            Assert.Equal("2027-01-01", forms[0]["first_charge_date"]);
+            Assert.Equal("1", forms[0]["prorate_first_payment"]);
+            Assert.False(forms[0].ContainsKey("first_payment_amount"));
+            Assert.Equal("80600", forms[1]["first_payment_amount"]);
         }
 
         [Fact]

@@ -266,7 +266,25 @@ var payment = await tahsilat.Payments.CreateAsync(new PaymentCreateRequest
 });
 ```
 
-Kurallar:
+#### İlk Çekim Tarihi ve İlk Ödeme Tutarı
+
+Otomatik çekimler varsayılan olarak ilk ödemenin yapıldığı günü izler. Her ayın belli bir gününde çekim için ürüne `BillingDay` (1-28, yalnız her ay yenilenen ürünler) verin ya da ödemede `FirstChargeDate` gönderin:
+
+```csharp
+var scheduledPayment = await tahsilat.Payments.CreateAsync(new PaymentCreateRequest
+{
+    Amount = 250000,
+    Currency = "TRY",
+    ProductIds = new List<long> { product.Id },
+    FirstChargeDate = "2027-01-01",
+    ProrateFirstPayment = true,      // ilk ödemeyi kalan gün sayısına göre Tahsilat hesaplar
+    // FirstPaymentAmount = 80600,   // ya da ilk ödeme tutarını siz belirleyin
+});
+```
+
+`Amount` her zaman ürünlerin toplam tutarıdır; bu alanlar yalnız ilk ödemede çekilen tutarı değiştirir. `ProrateFirstPayment` ile `FirstPaymentAmount` birlikte gönderilemez. Tüm kurallar: [docs.tahsilat.com](https://docs.tahsilat.com/api-reference/subscriptions).
+
+#### Abonelik Kuralları
 
 - Abonelik yalnız `ProductIds` ile başlar; anlık `Products` listesiyle başlamaz.
 - Aynı ödemedeki abonelik ürünleri aynı dönemde olmalıdır (`4003`); taksit kullanılamaz (`4005`); "Sadece Taksit" ile birlikte kullanılamaz (`4004`).
@@ -431,6 +449,9 @@ var response = await tahsilat.Payments.CreateAsync(request);
 | `Description` | ❌ | İşlem açıklaması |
 | `Metadata` | ❌ | Raporlama için ek veri (en fazla 25 nesne) |
 | `SubscriptionCredentialId` | ⚠️ | Abonelik ürünü içeren ödemede tahsilatın yapılacağı POS. Birden fazla abonelik destekli POS varsa zorunlu |
+| `FirstChargeDate` | ❌ | Abonelikte ilk otomatik çekimin tarihi (`yyyy-MM-dd`) |
+| `FirstPaymentAmount` | ❌ | Abonelikte ilk ödemenin tutarı (kuruş). `ProrateFirstPayment` ile birlikte gönderilemez |
+| `ProrateFirstPayment` | ❌ | `true` ise ilk ödemede yalnız ilk otomatik çekime kadar kalan günlerin ücreti alınır |
 | `WhiteLabel` | ❌ | Yalnız white label yetkisi olan firmalar: kart bilgisi kendi sayfanızda alınır |
 | `InstallmentCount` | ❌ | Taksit sayısı; yalnız `WhiteLabel = true` iken dikkate alınır. Abonelik ürünüyle kullanılamaz |
 
