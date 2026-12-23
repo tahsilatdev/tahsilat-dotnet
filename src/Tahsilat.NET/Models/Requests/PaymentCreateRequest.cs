@@ -79,6 +79,24 @@ namespace Tahsilat.NET.Models.Requests
         public long? SubscriptionCredentialId { get; set; }
 
         /// <summary>
+        /// Subscription payments: date of the first automatic charge, "yyyy-MM-dd".
+        /// </summary>
+        [JsonProperty("first_charge_date")]
+        public string? FirstChargeDate { get; set; }
+
+        /// <summary>
+        /// Subscription payments: amount of the first payment in minor units (kurus). Not with <see cref="ProrateFirstPayment"/>.
+        /// </summary>
+        [JsonProperty("first_payment_amount")]
+        public long? FirstPaymentAmount { get; set; }
+
+        /// <summary>
+        /// Subscription payments: charge only the days left until the first automatic charge.
+        /// </summary>
+        [JsonProperty("prorate_first_payment")]
+        public bool? ProrateFirstPayment { get; set; }
+
+        /// <summary>
         /// White label only: collect the card details on your own page instead of
         /// the Tahsilat payment page. Requires the white label permission on the
         /// merchant account.

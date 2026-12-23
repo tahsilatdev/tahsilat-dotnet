@@ -56,5 +56,11 @@ namespace Tahsilat.NET.Models.Requests
         /// </summary>
         [JsonProperty("interval_count")]
         public int? IntervalCount { get; set; }
+
+        /// <summary>
+        /// Day of the month to charge on, 1-28. Monthly plans only (Month with <see cref="IntervalCount"/> 1).
+        /// </summary>
+        [JsonProperty("billing_day")]
+        public int? BillingDay { get; set; }
     }
 }
