@@ -53,7 +53,7 @@ builder.Services.AddTahsilat(options =>
 {
     options.ApiKey = "sk_test_YOUR_SECRET_KEY";
     options.TimeoutSeconds = 80;      // Varsayılan: 80 saniye (banka yanıtları yavaş olabilir)
-    options.MaxNetworkRetries = 3;    // Varsayılan: 3 — bkz. "Timeout ve Bağlantı Hataları"
+    options.MaxNetworkRetries = 3;    // Varsayılan: 3, bkz. "Timeout ve Bağlantı Hataları"
     // options.HttpMessageHandler = new HttpClientHandler { Proxy = ... }; // proxy / loglama / test
 });
 ```
@@ -252,7 +252,7 @@ var product = await tahsilat.Products.CreateAsync(new ProductCreateRequest
     IntervalCount = 1                        // 1-366: Month + 2 = iki ayda bir
 });
 
-Console.WriteLine(product.RecurringText);    // "Aylık" — ödeme sayfasında ve e-postalarda görünür
+Console.WriteLine(product.RecurringText);    // "Aylık", ödeme sayfasında ve e-postalarda görünür
 
 // 2. İlk ödeme
 var payment = await tahsilat.Payments.CreateAsync(new PaymentCreateRequest
@@ -462,7 +462,7 @@ var response = await tahsilat.Payments.CreateAsync(request);
 ```csharp
 var response = await tahsilat.Payments.CreateAsync(request);
 
-Console.WriteLine(response.TransactionId);   // İşlem numarası — kendi tarafınızda saklayın
+Console.WriteLine(response.TransactionId);   // İşlem numarası, kendi tarafınızda saklayın
 Console.WriteLine(response.PaymentPageUrl);  // Müşterinin yönlendirileceği ödeme sayfası
 Console.WriteLine(response.ExpiresAt);       // Ödeme sayfasının geçerlilik süresi
 
@@ -519,14 +519,14 @@ var response = await tahsilat.Payments.CreateAsync(request);
 Bloke edilen tutarı sonradan **kapatmanız (capture)** veya **iptal etmeniz (void)** gerekir:
 
 ```csharp
-// Provizyonu kapat — tutar tahsil edilir
+// Provizyonu kapat: tutar tahsil edilir
 var approve = await tahsilat.Transactions.ResolvePreAuthAsync(new PreAuthResolveRequest
 {
     TransactionId = 78810412652494,
     Status = true
 });
 
-// Provizyonu iptal et — bloke çözülür, tahsilat yapılmaz
+// Provizyonu iptal et: bloke çözülür, tahsilat yapılmaz
 var cancel = await tahsilat.Transactions.ResolvePreAuthAsync(new PreAuthResolveRequest
 {
     TransactionId = 78810412652494,
@@ -672,7 +672,7 @@ try
 }
 catch (TahsilatApiException ex) when (ex.StatusCode == 200)
 {
-    // Banka reddetti — iade beklemede kalır, tekrar denenebilir
+    // Banka reddetti: iade beklemede kalır, tekrar denenebilir
     Console.WriteLine($"İade reddedildi: {ex.Message} (kod: {ex.ErrorCode})");
 }
 ```
@@ -829,7 +829,7 @@ catch (TahsilatNetworkException ex)
 catch (TahsilatApiException ex)
 {
     // Diğer API hataları (5xx vb.) ve 200 içinde "status": false dönen yanıtlar
-    // (örn. bankanın reddettiği iade — StatusCode 200, ErrorCode API'nin kodu)
+    // (örn. bankanın reddettiği iade: StatusCode 200, ErrorCode API'nin kodu)
     Console.WriteLine($"API Hatası: {ex.Message}");
     Console.WriteLine($"HTTP Durum Kodu: {ex.StatusCode}");
     Console.WriteLine($"Hata Kodu: {ex.ErrorCode}");
@@ -849,13 +849,13 @@ catch (TahsilatException ex)
 | `TahsilatException` | Tüm SDK hatalarının base sınıfı | `ErrorCode` |
 | ├─ `TahsilatAuthenticationException` | Geçersiz API key / yetki hatası (401, 403) | `StatusCode` |
 | ├─ `TahsilatValidationException` | Geçersiz istek parametreleri (400, 422) | `Errors` (alan → mesajlar) |
-| ├─ `TahsilatNotFoundException` | Kaynak bulunamadı (404) | — |
-| ├─ `TahsilatConflictException` | Kaydın durumuyla çelişen istek (409) | — |
-| ├─ `TahsilatPaymentException` | Ödeme işlemi hatası (402) | — |
+| ├─ `TahsilatNotFoundException` | Kaynak bulunamadı (404) | - |
+| ├─ `TahsilatConflictException` | Kaydın durumuyla çelişen istek (409) | - |
+| ├─ `TahsilatPaymentException` | Ödeme işlemi hatası (402) | - |
 | ├─ `TahsilatRateLimitException` | İstek limiti aşıldı (429) | `RetryAfterSeconds` |
 | ├─ `TahsilatNetworkException` | Bağlantı/timeout hatası ya da API'den 424 | `InnerException` (yerel hatalarda) |
 | ├─ `TahsilatApiException` | Diğer API hataları ve `200` + `"status": false` | `StatusCode` |
-| └─ `TahsilatWebhookException` | Webhook doğrulama hatası | — |
+| └─ `TahsilatWebhookException` | Webhook doğrulama hatası | - |
 
 > **Not:** İade endpoint'i pratikte `200, 400, 403, 404, 422, 429, 500` durum kodlarını döndürür; `402` ve `424` döndürmez. SDK'daki `TahsilatPaymentException` (402) ve `TahsilatNetworkException` (424) eşlemeleri savunma amaçlı genel eşlemelerdir ve diğer endpoint'ler için korunmaktadır.
 
@@ -868,8 +868,8 @@ SDK, transport hatalarında **güvenli olduğu ölçüde** otomatik tekrar dener
 | Hata | Tekrar denenir mi? | Neden |
 |------|-------------------|-------|
 | Bağlantı kurulamadı (DNS, TCP, TLS) | ✅ Her istekte | İstek sunucuya hiç ulaşmadı |
-| Timeout ya da bağlantı koptu — **GET** ve token isteği | ✅ | Tekrarın yan etkisi yok |
-| Timeout ya da bağlantı koptu — **POST** (ödeme, iade, ön provizyon) | ❌ | İstek sunucuda işlenmiş olabilir; tekrar etmek **ikinci bir iade / ödeme** oluşturabilir |
+| Timeout ya da bağlantı koptu, **GET** ve token isteği | ✅ | Tekrarın yan etkisi yok |
+| Timeout ya da bağlantı koptu, **POST** (ödeme, iade, ön provizyon) | ❌ | İstek sunucuda işlenmiş olabilir; tekrar etmek **ikinci bir iade / ödeme** oluşturabilir |
 
 Denemeler arasında 0,5 s, 1 s, 1,5 s... (en fazla 2 s) beklenir.
 
@@ -884,7 +884,7 @@ try
 }
 catch (TahsilatNetworkException ex) when (ex.InnerException != null)
 {
-    // Bağlantı/timeout: iade sunucuda gerçekleşmiş OLABİLİR — doğrulamadan tekrar etme
+    // Bağlantı/timeout: iade sunucuda gerçekleşmiş OLABİLİR, doğrulamadan tekrar etme
     var transaction = await tahsilat.Transactions.RetrieveAsync(request.TransactionId);
 
     if (transaction.HasRefund())
@@ -972,7 +972,7 @@ WebhookHandler.ConstructEvent(payloadBytes, signature, secret);
 // Daha geniş tolerans
 WebhookHandler.ConstructEvent(payloadBytes, signature, secret, TimeSpan.FromMinutes(15));
 
-// Zaman kontrolünü kapat (imza yine doğrulanır) — yalnız sunucu saatine güvenemiyorsanız
+// Zaman kontrolünü kapat (imza yine doğrulanır), yalnız sunucu saatine güvenemiyorsanız
 WebhookHandler.ConstructEvent(payloadBytes, signature, secret, WebhookHandler.DisableTimestampCheck);
 ```
 
